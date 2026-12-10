@@ -8,6 +8,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import tarfile
 import tomllib
 import uuid
@@ -501,6 +502,45 @@ def _sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+def _package_inventory(char_dir: Path) -> tuple[list[str], dict[str, str], str, int]:
+    """Return (files, file_sha256, package_sha256, uncompressed_size) for a character folder."""
+    files: list[str] = []
+    file_sha256: dict[str, str] = {}
+    uncompressed_size = 0
+    pkg_hash = hashlib.sha256()
+
+    for entry in sorted(char_dir.iterdir()):
+        if not entry.is_file():
+            continue
+        digest = _sha256_file(entry)
+        files.append(entry.name)
+        file_sha256[entry.name] = digest
+        uncompressed_size += entry.stat().st_size
+        pkg_hash.update(f"{entry.name}\0{digest}\n".encode("utf-8"))
+
+    return files, file_sha256, pkg_hash.hexdigest(), uncompressed_size
+
+
+def _git_last_updated_iso(target_dir: Path, repo_root: Path, fallback: str) -> str:
+    """Return the last git commit timestamp (UTC ISO-8601 Z) for target_dir, or fallback."""
+    try:
+        rel = target_dir.resolve().relative_to(repo_root.resolve())
+        proc = subprocess.run(
+            ["git", "-C", str(repo_root), "log", "-1", "--format=%cI", "--", str(rel)],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=5,
+        )
+        raw = proc.stdout.strip()
+        if proc.returncode == 0 and raw:
+            dt = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+            return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    except Exception:
+        pass
+    return fallback
+
+
 def _create_deterministic_tar_gz(char_dir: Path, slug: str, out_path: Path) -> None:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with out_path.open("wb") as raw_f:
@@ -541,22 +581,27 @@ def build_characters_dist(
     dist_dir: Path,
     base_url: str,
     repo_url: str,
+    repo_root: Path | None = None,
     generated_at: str | None = None,
 ) -> dict[str, Any]:
     """Copy character assets, create deterministic bundles, and write dist/v1/characters.json."""
     base = base_url.rstrip("/")
     repo = repo_url.rstrip("/")
     ts = generated_at or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    root = repo_root or Path(__file__).resolve().parent.parent.parent
 
     universe_counts: dict[str, int] = {}
     items: list[dict[str, Any]] = []
 
     for char in sorted(report.characters, key=lambda c: c.slug):
+        avatar_src = char.dir_path / char.avatar_rel
+        portrait_src = char.dir_path / char.portrait_rel
+
         # Copy preview assets to dist/assets/characters/<slug>/
         asset_out_dir = dist_dir / "assets" / "characters" / char.slug
         asset_out_dir.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(char.dir_path / char.avatar_rel, asset_out_dir / char.avatar_rel)
-        shutil.copy2(char.dir_path / char.portrait_rel, asset_out_dir / char.portrait_rel)
+        shutil.copy2(avatar_src, asset_out_dir / char.avatar_rel)
+        shutil.copy2(portrait_src, asset_out_dir / char.portrait_rel)
 
         # Build deterministic .tar.gz and .zip bundles
         bundles_dir = dist_dir / "bundles" / "characters"
@@ -567,6 +612,9 @@ def build_characters_dist(
 
         _create_deterministic_tar_gz(char.dir_path, char.slug, tar_path)
         _create_deterministic_zip(char.dir_path, char.slug, zip_path)
+
+        files, file_sha256, package_sha256, uncompressed_size = _package_inventory(char.dir_path)
+        updated_at = _git_last_updated_iso(char.dir_path, root, ts)
 
         if char.universe_slug:
             universe_counts[char.universe_slug] = universe_counts.get(char.universe_slug, 0) + 1
@@ -580,13 +628,18 @@ def build_characters_dist(
             "personality": char.personality,
             "greetings": char.greetings,
             "version": char.version,
+            "package_sha256": package_sha256,
             "authors": char.authors,
             "license": char.license,
             "tags": char.tags,
             "accent_color": char.accent_color,
             "assets": {
                 "avatar_url": f"{base}/assets/characters/{char.slug}/{char.avatar_rel}",
+                "avatar_sha256": file_sha256[char.avatar_rel],
+                "avatar_size": os.path.getsize(avatar_src),
                 "portrait_url": f"{base}/assets/characters/{char.slug}/{char.portrait_rel}",
+                "portrait_sha256": file_sha256[char.portrait_rel],
+                "portrait_size": os.path.getsize(portrait_src),
             },
             "download": {
                 "tar_gz_url": f"{base}/bundles/characters/{tar_name}",
@@ -595,9 +648,12 @@ def build_characters_dist(
                 "zip_url": f"{base}/bundles/characters/{zip_name}",
                 "zip_sha256": _sha256_file(zip_path),
                 "zip_size": os.path.getsize(zip_path),
+                "uncompressed_size": uncompressed_size,
+                "files": files,
+                "file_sha256": file_sha256,
             },
             "source_url": f"{repo}/tree/main/characters/{char.slug}",
-            "updated_at": ts,
+            "updated_at": updated_at,
         }
         if char.universe and char.universe_slug:
             item["universe"] = char.universe
@@ -622,9 +678,19 @@ def build_characters_dist(
         )
     ]
 
+    # Stable content hash excluding generated_at so clients only re-fetch when catalog data changes
+    canonical_content = json.dumps(
+        {"universes": universes_payload, "items": items},
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+    ).encode("utf-8")
+    catalog_sha256 = hashlib.sha256(canonical_content).hexdigest()
+
     payload = {
         "schema_version": 1,
         "generated_at": ts,
+        "catalog_sha256": catalog_sha256,
         "universes": universes_payload,
         "items": items,
     }

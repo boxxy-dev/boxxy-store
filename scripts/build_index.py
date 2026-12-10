@@ -48,6 +48,7 @@ def main() -> int:
         dist_dir=dist_dir,
         base_url=base,
         repo_url=args.repo_url,
+        repo_root=repo_root,
         generated_at=ts,
     )
 
@@ -59,6 +60,7 @@ def main() -> int:
                 "status": "active",
                 "count": len(characters_payload["items"]),
                 "index_url": f"{base}/v1/characters.json",
+                "sha256": characters_payload["catalog_sha256"],
             },
             "skills": {
                 "status": "coming_soon",
