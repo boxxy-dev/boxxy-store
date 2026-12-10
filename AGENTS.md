@@ -1,6 +1,6 @@
 # Boxxy Store — Agents & Architecture
 
-`boxxy-store` is the official community content repository and static registry for **Boxxy Terminal** (`boxxy.dev/store/`). It hosts curated community packages submitted via Pull Requests and compiles them in CI into a static JSON catalog and SHA-256-verified downloadable bundles (`.tar.gz` and `.zip`) consumed by `boxxy-website` and, in a future phase, Boxxy Terminal's native 1-click installer (`boxxy-terminal +store` / in-app Store browser).
+`boxxy-store` is the official community content repository and static registry for **Boxxy Terminal** (`boxxy.dev/store/`). It hosts curated community packages submitted via Pull Requests and compiles them in CI into a static JSON catalog and SHA-256-verified downloadable bundles (`.tar.gz` and `.zip`) consumed by `boxxy-website` and Boxxy Terminal's native 1-click in-app **Boxxy Store** browser (`crates/boxxy_store`).
 
 ## Repository Layout
 
@@ -29,7 +29,7 @@ Every character under `characters/<slug>/` follows Boxxy Terminal's **Characters
 
 - **Required files:** `manifest.toml` (`schema_version = 2`), `CHARACTER.toml` (stable globally unique UUIDv4 `id`), square `avatar` (`256×256` PNG/WebP, `<= 512 KiB`), and widescreen `portrait` (`768×432` 16:9 WebP, `<= 1 MiB`).
 - **Strict file allowlist:** Only `manifest.toml`, `CHARACTER.toml`, declared image assets, and an optional `LICENSE` file are permitted. No `custom.toml`, `custom_avatar.*`, `custom_portrait.*`, scripts, symlinks, subdirectories, or hidden files.
-- **Reserved slugs:** `inco-gnito`, `niko-una`, `levi-kujo`, and `kuro` are reserved by Boxxy Terminal and rejected by CI.
+- **Reserved slugs & built-in UUIDs:** `inco-gnito`, `niko-una`, `levi-kujo`, and `kuro` (along with the three bundled character UUIDs `00000001-0000-4000-8000-000000000001`..`0003`) are reserved by Boxxy Terminal and rejected by CI.
 - **Universes:**
   - Each character may declare an optional human-readable `[package].universe` in `manifest.toml` (e.g., `"Boxxy Originals"`). This travels with the character so Boxxy Terminal remains 100% self-contained offline.
   - `characters/universes.toml` is a **store-only** registry used by CI to prevent duplicate/misspelled universe names and by `build_index.py` to populate `universes` metadata in `dist/v1/characters.json`. It is never packaged into character bundles or read by Boxxy Terminal.
@@ -46,7 +46,7 @@ Every character under `characters/<slug>/` follows Boxxy Terminal's **Characters
   - `dist/v1/store.json` — top-level category manifest and counts.
   - `dist/v1/characters.json` — character catalog, active universes, asset URLs, and bundle SHA-256 checksums.
   - `dist/assets/characters/<slug>/` — copied avatar/portrait files for direct CDN serving.
-  - `dist/bundles/characters/<slug>-<version>.{tar.gz,zip}` — deterministic archives containing `<slug>/...` ready to extract into `<config_dir>/boxxyclaw/characters/`.
+  - `dist/bundles/characters/<slug>-<version>-<package_sha256[:8]>.{tar.gz,zip}` — deterministic, content-addressed archives containing `<slug>/...` ready to extract into `<config_dir>/boxxyclaw/characters/` without CDN cache collisions across metadata-only updates.
 
 ## Extending to New Categories
 

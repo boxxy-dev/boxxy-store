@@ -32,7 +32,7 @@ jobs:
       - name: Validate & build static store registry
         run: |
           python3 scripts/validate.py
-          python3 scripts/build_index.py --base-url "${{ vars.STORE_BASE_URL || 'https://store.boxxy.dev' }}"
+          python3 scripts/build_index.py --base-url "${{ vars.STORE_BASE_URL || 'https://boxxy-dev.github.io/boxxy-store' }}"
 
       - name: Configure custom domain (if set)
         if: ${{ vars.STORE_CNAME != '' }}

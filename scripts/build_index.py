@@ -12,7 +12,7 @@ from pathlib import Path
 
 from lib.characters import build_characters_dist, validate_characters
 
-DEFAULT_BASE_URL = "https://store.boxxy.dev"
+DEFAULT_BASE_URL = "https://boxxy-dev.github.io/boxxy-store"
 DEFAULT_REPO_URL = "https://github.com/boxxy-dev/boxxy-store"
 
 

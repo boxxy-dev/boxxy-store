@@ -30,6 +30,13 @@ HEX_COLOR_RE = re.compile(r"^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})$")
 TAG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 
 RESERVED_SLUGS = frozenset({"inco-gnito", "niko-una", "levi-kujo", "kuro"})
+RESERVED_CHARACTER_IDS = frozenset(
+    {
+        "00000001-0000-4000-8000-000000000001",  # niko-una
+        "00000002-0000-4000-8000-000000000002",  # levi-kujo
+        "00000003-0000-4000-8000-000000000003",  # kuro
+    }
+)
 ALLOWED_EXT_MAP = {
     ".png": "png",
     ".webp": "webp",
@@ -322,7 +329,11 @@ def validate_characters(repo_root: Path) -> ValidationReport:
                     char_errors.append(f"{ctx}/CHARACTER.toml: id '{raw_id}' must be a UUIDv4")
                 else:
                     char_id = str(parsed_uuid)
-                    if char_id in seen_ids:
+                    if char_id in RESERVED_CHARACTER_IDS:
+                        char_errors.append(
+                            f"{ctx}/CHARACTER.toml: id '{char_id}' is reserved by a built-in Boxxy Terminal character"
+                        )
+                    elif char_id in seen_ids:
                         char_errors.append(
                             f"{ctx}/CHARACTER.toml: duplicate id '{char_id}' (already used by characters/{seen_ids[char_id]})"
                         )
@@ -603,17 +614,20 @@ def build_characters_dist(
         shutil.copy2(avatar_src, asset_out_dir / char.avatar_rel)
         shutil.copy2(portrait_src, asset_out_dir / char.portrait_rel)
 
-        # Build deterministic .tar.gz and .zip bundles
+        files, file_sha256, package_sha256, uncompressed_size = _package_inventory(char.dir_path)
+        short_hash = package_sha256[:8]
+
+        # Build deterministic, content-addressed .tar.gz and .zip bundles so metadata-only or
+        # artwork-only updates (where `[package].version` is unchanged) never collide in CDN caches.
         bundles_dir = dist_dir / "bundles" / "characters"
-        tar_name = f"{char.slug}-{char.version}.tar.gz"
-        zip_name = f"{char.slug}-{char.version}.zip"
+        tar_name = f"{char.slug}-{char.version}-{short_hash}.tar.gz"
+        zip_name = f"{char.slug}-{char.version}-{short_hash}.zip"
         tar_path = bundles_dir / tar_name
         zip_path = bundles_dir / zip_name
 
         _create_deterministic_tar_gz(char.dir_path, char.slug, tar_path)
         _create_deterministic_zip(char.dir_path, char.slug, zip_path)
 
-        files, file_sha256, package_sha256, uncompressed_size = _package_inventory(char.dir_path)
         updated_at = _git_last_updated_iso(char.dir_path, root, ts)
 
         if char.universe_slug:
