@@ -1,0 +1,62 @@
+# Boxxy Store — Agents & Architecture
+
+`boxxy-store` is the official community content repository and static registry for **Boxxy Terminal** (`boxxy.dev/store/`). It hosts curated community packages submitted via Pull Requests and compiles them in CI into a static JSON catalog and SHA-256-verified downloadable bundles (`.tar.gz` and `.zip`) consumed by `boxxy-website` and, in a future phase, Boxxy Terminal's native 1-click installer (`boxxy-terminal +store` / in-app Store browser).
+
+## Repository Layout
+
+```text
+boxxy-store/
+├── characters/                  # Active: Characters v2 packages (`<slug>/`)
+│   └── universes.toml           # Store-only universe catalog (NEVER shipped to Boxxy Terminal)
+├── skills/                      # Planned: Agent Skills (`SKILL.md` packages)
+├── shaders/                     # Planned: GLSL terminal shaders
+├── themes/                      # Planned: Color-only `.toml` Boxxy themes
+├── scripts/
+│   ├── validate.py              # CLI entrypoint: runs all category validators
+│   ├── build_index.py           # CLI entrypoint: validates & builds `dist/` registry + bundles
+│   └── lib/
+│       ├── image_info.py        # Pure-stdlib PNG/WebP/JPEG magic-byte & dimension parser
+│       └── characters.py        # Characters v2 validator + deterministic bundle/JSON builder
+├── .github/workflows/
+│   ├── validate-pr.yml          # Runs `validate.py` + `build_index.py` on PRs & pushes
+│   └── publish.yml              # Deploys `dist/` to GitHub Pages on push to `main`
+└── DEV/                         # Gitignored local planning docs & scratchpads
+```
+
+## Characters v2 Store Contract
+
+Every character under `characters/<slug>/` follows Boxxy Terminal's **Characters v2** format with stricter Store CI guarantees:
+
+- **Required files:** `manifest.toml` (`schema_version = 2`), `CHARACTER.toml` (stable globally unique UUIDv4 `id`), square `avatar` (`256×256` PNG/WebP, `<= 512 KiB`), and widescreen `portrait` (`768×432` 16:9 WebP, `<= 1 MiB`).
+- **Strict file allowlist:** Only `manifest.toml`, `CHARACTER.toml`, declared image assets, and an optional `LICENSE` file are permitted. No `custom.toml`, `custom_avatar.*`, `custom_portrait.*`, scripts, symlinks, subdirectories, or hidden files.
+- **Reserved slugs:** `inco-gnito`, `niko-una`, `levi-kujo`, and `kuro` are reserved by Boxxy Terminal and rejected by CI.
+- **Universes:**
+  - Each character may declare an optional human-readable `[package].universe` in `manifest.toml` (e.g., `"Boxxy Originals"`). This travels with the character so Boxxy Terminal remains 100% self-contained offline.
+  - `characters/universes.toml` is a **store-only** registry used by CI to prevent duplicate/misspelled universe names and by `build_index.py` to populate `universes` metadata in `dist/v1/characters.json`. It is never packaged into character bundles or read by Boxxy Terminal.
+
+## Tooling & Build Output
+
+- **Zero third-party dependencies:** All scripts under `scripts/` strictly use the **Python 3.11+ standard library** (`tomllib`, `tarfile`, `zipfile`, `hashlib`, `struct`, etc.) so CI and local checks require no `pip install`.
+- **Commands:**
+  ```bash
+  python3 scripts/validate.py
+  python3 scripts/build_index.py
+  ```
+- **Generated `dist/` layout (gitignored, published to GitHub Pages):**
+  - `dist/v1/store.json` — top-level category manifest and counts.
+  - `dist/v1/characters.json` — character catalog, active universes, asset URLs, and bundle SHA-256 checksums.
+  - `dist/assets/characters/<slug>/` — copied avatar/portrait files for direct CDN serving.
+  - `dist/bundles/characters/<slug>-<version>.{tar.gz,zip}` — deterministic archives containing `<slug>/...` ready to extract into `<config_dir>/boxxyclaw/characters/`.
+
+## Extending to New Categories
+
+When opening `skills/`, `shaders/`, or `themes/`:
+1. Add a dedicated module under `scripts/lib/<category>.py` implementing `validate_<category>` and `build_<category>_dist`.
+2. Wire it into `scripts/validate.py` and `scripts/build_index.py` (updating its `status` from `"coming_soon"` to `"active"` in `v1/store.json` and emitting `v1/<category>.json`).
+3. Document submission rules in `CONTRIBUTING.md` and update this `AGENTS.md`.
+
+## Development Protocol
+
+- **Git (CRITICAL):** NEVER automatically commit or push changes. Git operations are performed manually by the user only.
+- **Local verification:** Always run `python3 scripts/validate.py && python3 scripts/build_index.py` after modifying scripts, `universes.toml`, or any package under `characters/`.
+- **Keep `DEV/` local:** Planning docs and scratchpads live in `DEV/` (gitignored).

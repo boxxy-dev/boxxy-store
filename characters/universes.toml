@@ -1,0 +1,24 @@
+# Store-only catalog of canonical character universes.
+#
+# This file is used ONLY by boxxy-store CI and boxxy.dev/store/characters/ to
+# keep universe names consistent and provide optional storefront descriptions.
+# It is NEVER bundled into character downloads or required by Boxxy Terminal.
+#
+# To add a new universe, create a lowercase kebab-case section with `name` and
+# an optional `description`:
+#
+# [my-universe]
+# name = "My Universe"
+# description = "Short one-line description shown on boxxy.dev/store/characters."
+
+[boxxy-originals]
+name = "Boxxy Originals"
+description = "Original companions crafted specifically for Boxxy Terminal."
+
+[originals]
+name = "Originals"
+description = "Community-created original characters not tied to an existing franchise."
+
+[neon-genesis-evangelion]
+name = "Neon Genesis Evangelion"
+description = "Pilots and NERV personnel from Neon Genesis Evangelion and Rebuild of Evangelion."

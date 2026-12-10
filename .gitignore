@@ -1,0 +1,16 @@
+# Local planning & scratchpad files
+DEV/
+
+# Generated static store build output
+dist/
+
+# Python caches & virtualenvs
+__pycache__/
+*.py[cod]
+.venv/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo

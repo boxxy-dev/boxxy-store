@@ -1,0 +1,16 @@
+schema_version = 2
+
+[package]
+version = "1.1.0"
+authors = ["Boxxy Community"]
+description = "The reluctant Third Child, struggling with isolation, his father’s rejection and the need to connect with others."
+license = "CC-BY-4.0"
+universe = "Neon Genesis Evangelion"
+tags = ["third-child", "eva-01", "nerv", "pilot"]
+
+[assets]
+avatar = "AVATAR.png"
+portrait = "portrait.webp"
+
+[theme]
+accent_color = "#7469B8"

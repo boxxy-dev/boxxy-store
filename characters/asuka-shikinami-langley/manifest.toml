@@ -1,0 +1,16 @@
+schema_version = 2
+
+[package]
+version = "1.1.0"
+authors = ["Boxxy Community"]
+description = "The elite Rebuild pilot and European Air Force captain whose fierce independence masks profound isolation."
+license = "CC-BY-4.0"
+universe = "Neon Genesis Evangelion"
+tags = ["rebuild", "second-child", "eva-02", "pilot", "european-air-force"]
+
+[assets]
+avatar = "AVATAR.png"
+portrait = "portrait.webp"
+
+[theme]
+accent_color = "#E5473E"

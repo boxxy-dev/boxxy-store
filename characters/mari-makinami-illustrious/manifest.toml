@@ -1,0 +1,16 @@
+schema_version = 2
+
+[package]
+version = "1.1.0"
+authors = ["Boxxy Community"]
+description = "An enigmatic, exuberant Rebuild pilot who takes unusual pleasure in piloting Evangelions."
+license = "CC-BY-4.0"
+universe = "Neon Genesis Evangelion"
+tags = ["rebuild", "eva-05", "eva-08", "pilot"]
+
+[assets]
+avatar = "AVATAR.png"
+portrait = "portrait.webp"
+
+[theme]
+accent_color = "#E66FA4"
