@@ -552,6 +552,25 @@ def _git_last_updated_iso(target_dir: Path, repo_root: Path, fallback: str) -> s
     return fallback
 
 
+def _git_last_commit_subject(target_dir: Path, repo_root: Path) -> str | None:
+    """Return the latest git commit subject touching target_dir, or None."""
+    try:
+        rel = target_dir.resolve().relative_to(repo_root.resolve())
+        proc = subprocess.run(
+            ["git", "-C", str(repo_root), "log", "-1", "--pretty=%s", "--", str(rel)],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=5,
+        )
+        raw = proc.stdout.strip()
+        if proc.returncode == 0 and raw:
+            return raw
+    except Exception:
+        pass
+    return None
+
+
 def _create_deterministic_tar_gz(char_dir: Path, slug: str, out_path: Path) -> None:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with out_path.open("wb") as raw_f:
@@ -629,6 +648,7 @@ def build_characters_dist(
         _create_deterministic_zip(char.dir_path, char.slug, zip_path)
 
         updated_at = _git_last_updated_iso(char.dir_path, root, ts)
+        change_summary = _git_last_commit_subject(char.dir_path, root)
 
         if char.universe_slug:
             universe_counts[char.universe_slug] = universe_counts.get(char.universe_slug, 0) + 1
@@ -676,6 +696,8 @@ def build_characters_dist(
             item["homepage"] = char.homepage
         if char.min_boxxy_version:
             item["min_boxxy_version"] = char.min_boxxy_version
+        if change_summary:
+            item["change_summary"] = change_summary
 
         items.append(item)
 

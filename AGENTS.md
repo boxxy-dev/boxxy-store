@@ -52,8 +52,9 @@ Every character under `characters/<slug>/` follows Boxxy Terminal's **Characters
 
 When opening `skills/`, `shaders/`, or `themes/`:
 1. Add a dedicated module under `scripts/lib/<category>.py` implementing `validate_<category>` and `build_<category>_dist`.
-2. Wire it into `scripts/validate.py` and `scripts/build_index.py` (updating its `status` from `"coming_soon"` to `"active"` in `v1/store.json` and emitting `v1/<category>.json`).
-3. Document submission rules in `CONTRIBUTING.md` and update this `AGENTS.md`.
+2. Emit the standardized package update metadata on every item in `v1/<category>.json` (`slug`, `id`, `display_name`, `version`, `package_sha256`, `updated_at`, optional `min_boxxy_version`, optional `change_summary` from `git log -1 --pretty=%s`, and `download { tar_gz_url, tar_gz_sha256, tar_gz_size, uncompressed_size, file_sha256 }`) so Boxxy Terminal's `boxxy-asset-updater` factory can check and update all Store categories uniformly.
+3. Wire it into `scripts/validate.py` and `scripts/build_index.py` (updating its `status` from `"coming_soon"` to `"active"` in `v1/store.json` and emitting `v1/<category>.json`).
+4. Document submission rules in `CONTRIBUTING.md` and update this `AGENTS.md`.
 
 ## Development Protocol
 
