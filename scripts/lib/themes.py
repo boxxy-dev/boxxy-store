@@ -28,12 +28,7 @@ HEX_6_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 TAG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 
 RESERVED_THEME_SLUGS = frozenset({"boxxy-dark", "boxxy-light"})
-RESERVED_THEME_IDS = frozenset(
-    {
-        "00000002-0000-4000-8000-000000000001",  # cotton-candy (seeded)
-        "00000002-0000-4000-8000-000000000002",  # bauhaus (seeded)
-    }
-)
+RESERVED_THEME_IDS: frozenset[str] = frozenset()
 
 REQUIRED_COLOR_KEYS = (
     "window_bg",

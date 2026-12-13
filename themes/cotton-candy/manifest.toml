@@ -1,0 +1,9 @@
+schema_version = 2
+
+[package]
+version = "1.0.0"
+authors = ["nukeop"]
+description = "Soft pastels in baby pink, sky blue, and lemon candy."
+license = "MIT"
+tags = ["pastel", "pink", "light", "cute"]
+min_boxxy_version = "0.1.0"

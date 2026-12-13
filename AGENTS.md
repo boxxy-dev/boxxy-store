@@ -57,7 +57,7 @@ Every theme under `themes/<slug>/` follows Boxxy Terminal's **Themes v2** format
 
 - **Required files:** `manifest.toml` (`schema_version = 2`), `THEME.toml` (stable globally unique UUIDv4 `id`, `name`, `mode` in `{"light", "dark"}`, and `[colors]` with all 5 required `#RRGGBB` tokens).
 - **Strict file allowlist:** Only `manifest.toml`, `THEME.toml`, and an optional `LICENSE` file are permitted. No `custom.toml`, scripts, symlinks, subdirectories, or hidden files.
-- **Reserved slugs & built-in UUIDs:** `boxxy-dark` and `boxxy-light` (along with the seeded starter UUIDs `00000002-0000-4000-8000-000000000001`..`0002`) are reserved by Boxxy Terminal and rejected by CI.
+- **Reserved slugs:** `boxxy-dark` and `boxxy-light` are reserved by Boxxy Terminal and rejected by CI.
 - **Zero-image live previews:** `build_themes_dist` resolves all 18 `#rrggbb` tokens using Boxxy's WCAG fallback chain so both `boxxy-website` and Boxxy Terminal's native Store UI render instant live mini-UI previews without raster downloads.
 
 ## Extending to New Categories

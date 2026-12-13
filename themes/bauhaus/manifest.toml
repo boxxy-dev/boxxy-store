@@ -1,0 +1,12 @@
+schema_version = 2
+
+[package]
+version = "1.0.0"
+authors = ["nukeop"]
+description = "Hard corners, saturated primary triad, bold poster contrast."
+license = "MIT"
+tags = ["bauhaus", "geometric", "poster", "primary-colors", "light"]
+min_boxxy_version = "0.1.0"
+
+[pairing]
+recommended_palette = "Bauhaus Light"
