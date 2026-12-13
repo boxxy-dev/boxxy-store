@@ -11,23 +11,28 @@ import sys
 from pathlib import Path
 
 from lib.characters import validate_characters
+from lib.themes import validate_themes
 
 
 def main() -> int:
     repo_root = Path(__file__).resolve().parent.parent
 
     char_report = validate_characters(repo_root)
+    theme_report = validate_themes(repo_root)
 
-    for warn in char_report.warnings:
+    warnings = [*char_report.warnings, *theme_report.warnings]
+    errors = [*char_report.errors, *theme_report.errors]
+
+    for warn in warnings:
         print(f"WARN:  {warn}", file=sys.stderr)
 
-    for err in char_report.errors:
+    for err in errors:
         print(f"ERROR: {err}", file=sys.stderr)
 
-    if char_report.errors:
+    if errors:
         print(
-            f"\nValidation FAILED with {len(char_report.errors)} error(s) "
-            f"and {len(char_report.warnings)} warning(s).",
+            f"\nValidation FAILED with {len(errors)} error(s) "
+            f"and {len(warnings)} warning(s).",
             file=sys.stderr,
         )
         return 1
@@ -35,7 +40,8 @@ def main() -> int:
     print(
         f"Validation OK: {len(char_report.characters)} character(s), "
         f"{len(char_report.universes)} universe(s), "
-        f"{len(char_report.warnings)} warning(s)."
+        f"{len(theme_report.themes)} theme(s), "
+        f"{len(warnings)} warning(s)."
     )
     return 0
 

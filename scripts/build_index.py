@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from lib.characters import build_characters_dist, validate_characters
+from lib.themes import build_themes_dist, validate_themes
 
 DEFAULT_BASE_URL = "https://boxxy-dev.github.io/boxxy-store"
 DEFAULT_REPO_URL = "https://github.com/boxxy-dev/boxxy-store"
@@ -27,13 +28,18 @@ def main() -> int:
     dist_dir = (repo_root / args.out_dir).resolve()
 
     char_report = validate_characters(repo_root)
-    for warn in char_report.warnings:
+    theme_report = validate_themes(repo_root)
+
+    warnings = [*char_report.warnings, *theme_report.warnings]
+    errors = [*char_report.errors, *theme_report.errors]
+
+    for warn in warnings:
         print(f"WARN:  {warn}", file=sys.stderr)
-    for err in char_report.errors:
+    for err in errors:
         print(f"ERROR: {err}", file=sys.stderr)
 
-    if char_report.errors:
-        print(f"\nBuild aborted due to {len(char_report.errors)} validation error(s).", file=sys.stderr)
+    if errors:
+        print(f"\nBuild aborted due to {len(errors)} validation error(s).", file=sys.stderr)
         return 1
 
     if dist_dir.exists():
@@ -45,6 +51,14 @@ def main() -> int:
 
     characters_payload = build_characters_dist(
         report=char_report,
+        dist_dir=dist_dir,
+        base_url=base,
+        repo_url=args.repo_url,
+        repo_root=repo_root,
+        generated_at=ts,
+    )
+    themes_payload = build_themes_dist(
+        report=theme_report,
         dist_dir=dist_dir,
         base_url=base,
         repo_url=args.repo_url,
@@ -71,8 +85,10 @@ def main() -> int:
                 "count": 0,
             },
             "themes": {
-                "status": "coming_soon",
-                "count": 0,
+                "status": "active",
+                "count": len(themes_payload["items"]),
+                "index_url": f"{base}/v1/themes.json",
+                "sha256": themes_payload["catalog_sha256"],
             },
         },
     }
@@ -87,7 +103,8 @@ def main() -> int:
     print(
         f"Build OK -> {dist_dir}: "
         f"{len(characters_payload['items'])} character(s), "
-        f"{len(characters_payload['universes'])} active universe(s)."
+        f"{len(characters_payload['universes'])} active universe(s), "
+        f"{len(themes_payload['items'])} theme(s)."
     )
     return 0
 

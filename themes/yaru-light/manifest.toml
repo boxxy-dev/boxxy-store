@@ -1,0 +1,10 @@
+schema_version = 2
+
+[package]
+version = "1.0.0"
+authors = ["boxxy-dev"]
+description = "Ubuntu's clean porcelain light theme with Ubuntu Orange and warm Aubergine accents."
+license = "MIT"
+homepage = "https://github.com/ubuntu/yaru"
+tags = ["ubuntu", "yaru", "light", "orange", "linux"]
+min_boxxy_version = "0.1.0"

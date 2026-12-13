@@ -1,0 +1,10 @@
+schema_version = 2
+
+[package]
+version = "1.0.0"
+authors = ["boxxy-dev"]
+description = "Ubuntu's signature dark charcoal theme with vibrant Ubuntu Orange and Aubergine accents."
+license = "MIT"
+homepage = "https://github.com/ubuntu/yaru"
+tags = ["ubuntu", "yaru", "dark", "orange", "linux"]
+min_boxxy_version = "0.1.0"

@@ -1,0 +1,10 @@
+schema_version = 2
+
+[package]
+version = "1.0.0"
+authors = ["boxxy-dev"]
+description = "KDE Plasma's official dark charcoal palette paired with Plasma Blue, Breeze Purple, and warm amber."
+license = "MIT"
+homepage = "https://invent.kde.org/plasma/breeze"
+tags = ["kde", "plasma", "breeze", "dark", "blue"]
+min_boxxy_version = "0.1.0"

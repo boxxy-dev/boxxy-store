@@ -10,13 +10,14 @@ boxxy-store/
 │   └── universes.toml           # Store-only universe catalog (NEVER shipped to Boxxy Terminal)
 ├── skills/                      # Planned: Agent Skills (`SKILL.md` packages)
 ├── shaders/                     # Planned: GLSL terminal shaders
-├── themes/                      # Planned: Color-only `.toml` Boxxy themes
+├── themes/                      # Active: Themes v2 packages (`<slug>/`)
 ├── scripts/
 │   ├── validate.py              # CLI entrypoint: runs all category validators
 │   ├── build_index.py           # CLI entrypoint: validates & builds `dist/` registry + bundles
 │   └── lib/
 │       ├── image_info.py        # Pure-stdlib PNG/WebP/JPEG magic-byte & dimension parser
-│       └── characters.py        # Characters v2 validator + deterministic bundle/JSON builder
+│       ├── characters.py        # Characters v2 validator + deterministic bundle/JSON builder
+│       └── themes.py            # Themes v2 validator + deterministic bundle/JSON builder
 ├── .github/workflows/
 │   ├── validate-pr.yml          # Runs `validate.py` + `build_index.py` on PRs & pushes
 │   └── publish.yml              # Deploys `dist/` to GitHub Pages on push to `main`
@@ -45,8 +46,19 @@ Every character under `characters/<slug>/` follows Boxxy Terminal's **Characters
 - **Generated `dist/` layout (gitignored, published to GitHub Pages):**
   - `dist/v1/store.json` — top-level category manifest and counts.
   - `dist/v1/characters.json` — character catalog, active universes, asset URLs, and bundle SHA-256 checksums.
+  - `dist/v1/themes.json` — Themes v2 catalog with all 18 resolved `#rrggbb` color tokens, preview dots, and bundle SHA-256 checksums.
   - `dist/assets/characters/<slug>/` — copied avatar/portrait files for direct CDN serving.
   - `dist/bundles/characters/<slug>-<version>-<package_sha256[:8]>.{tar.gz,zip}` — deterministic, content-addressed archives containing `<slug>/...` ready to extract into `<config_dir>/boxxyclaw/characters/` without CDN cache collisions across metadata-only updates.
+  - `dist/bundles/themes/<slug>-<version>-<package_sha256[:8]>.{tar.gz,zip}` — deterministic, content-addressed archives containing `<slug>/{manifest.toml,THEME.toml[,LICENSE]}` ready to extract into `<config_dir>/themes/`.
+
+## Themes v2 Store Contract
+
+Every theme under `themes/<slug>/` follows Boxxy Terminal's **Themes v2** format:
+
+- **Required files:** `manifest.toml` (`schema_version = 2`), `THEME.toml` (stable globally unique UUIDv4 `id`, `name`, `mode` in `{"light", "dark"}`, and `[colors]` with all 5 required `#RRGGBB` tokens).
+- **Strict file allowlist:** Only `manifest.toml`, `THEME.toml`, and an optional `LICENSE` file are permitted. No `custom.toml`, scripts, symlinks, subdirectories, or hidden files.
+- **Reserved slugs & built-in UUIDs:** `boxxy-dark` and `boxxy-light` (along with the seeded starter UUIDs `00000002-0000-4000-8000-000000000001`..`0002`) are reserved by Boxxy Terminal and rejected by CI.
+- **Zero-image live previews:** `build_themes_dist` resolves all 18 `#rrggbb` tokens using Boxxy's WCAG fallback chain so both `boxxy-website` and Boxxy Terminal's native Store UI render instant live mini-UI previews without raster downloads.
 
 ## Extending to New Categories
 
