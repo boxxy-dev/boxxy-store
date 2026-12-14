@@ -1,10 +1,13 @@
 schema_version = 2
 
 [package]
-version = "1.0.0"
+version = "1.0.1"
 authors = ["boxxy-dev"]
 description = "KDE Plasma's crisp light cardboard-gray palette paired with Plasma Blue, Breeze Purple, and amber."
 license = "MIT"
 homepage = "https://invent.kde.org/plasma/breeze"
 tags = ["kde", "plasma", "breeze", "light", "blue"]
 min_boxxy_version = "0.1.0"
+
+[pairing]
+recommended_palette = "Breeze"
