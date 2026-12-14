@@ -1,0 +1,16 @@
+schema_version = 2
+
+[package]
+version = "1.0.0"
+authors = ["Boxxy Community"]
+description = "A KDE Plasma sage who triaged one too many Bugzilla threads, ascended to a monastery, and now guides Linux users with serene, slightly unhinged Zen."
+license = "CC-BY-4.0"
+universe = "Originals"
+tags = ["kde", "plasma", "linux", "monk", "zen", "usability"]
+
+[assets]
+avatar = "AVATAR.png"
+portrait = "portrait.webp"
+
+[theme]
+accent_color = "#C95B3C"
