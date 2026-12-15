@@ -1,0 +1,13 @@
+schema_version = 2
+
+[package]
+# Stable identity — do not change once published
+id = "65d6dd46-4807-482d-9b97-3f1deba2efd1"
+version = "1.0.0"
+authors = ["boxxy-dev"]
+description = "Fast, low-token code, docs, log, and Corpus Hub lookups via the local XERJ MCP server."
+license = "MIT"
+category = "development"
+homepage = "https://xerj.org"
+tags = ["xerj", "mcp", "search", "code-search", "corpus-hub", "docs"]
+min_boxxy_version = "0.1.0"
