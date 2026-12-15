@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from lib.characters import build_characters_dist, validate_characters
+from lib.skills import build_skills_dist, validate_skills
 from lib.themes import build_themes_dist, validate_themes
 
 DEFAULT_BASE_URL = "https://boxxy-dev.github.io/boxxy-store"
@@ -29,9 +30,10 @@ def main() -> int:
 
     char_report = validate_characters(repo_root)
     theme_report = validate_themes(repo_root)
+    skill_report = validate_skills(repo_root)
 
-    warnings = [*char_report.warnings, *theme_report.warnings]
-    errors = [*char_report.errors, *theme_report.errors]
+    warnings = [*char_report.warnings, *theme_report.warnings, *skill_report.warnings]
+    errors = [*char_report.errors, *theme_report.errors, *skill_report.errors]
 
     for warn in warnings:
         print(f"WARN:  {warn}", file=sys.stderr)
@@ -65,6 +67,14 @@ def main() -> int:
         repo_root=repo_root,
         generated_at=ts,
     )
+    skills_payload = build_skills_dist(
+        report=skill_report,
+        dist_dir=dist_dir,
+        base_url=base,
+        repo_url=args.repo_url,
+        repo_root=repo_root,
+        generated_at=ts,
+    )
 
     store_index = {
         "schema_version": 1,
@@ -77,8 +87,10 @@ def main() -> int:
                 "sha256": characters_payload["catalog_sha256"],
             },
             "skills": {
-                "status": "coming_soon",
-                "count": 0,
+                "status": "active",
+                "count": len(skills_payload["items"]),
+                "index_url": f"{base}/v1/skills.json",
+                "sha256": skills_payload["catalog_sha256"],
             },
             "shaders": {
                 "status": "coming_soon",
@@ -104,7 +116,8 @@ def main() -> int:
         f"Build OK -> {dist_dir}: "
         f"{len(characters_payload['items'])} character(s), "
         f"{len(characters_payload['universes'])} active universe(s), "
-        f"{len(themes_payload['items'])} theme(s)."
+        f"{len(themes_payload['items'])} theme(s), "
+        f"{len(skills_payload['items'])} skill(s)."
     )
     return 0
 

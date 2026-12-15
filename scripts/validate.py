@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Validate all packages in Boxxy Store.
 
-Runs category validators (currently `characters`; extensible for `skills`,
-`shaders`, and `themes`) and exits non-zero if any validation error is found.
+Runs category validators (`characters`, `themes`, `skills`; extensible for
+`shaders`) and exits non-zero if any validation error is found.
 """
 
 from __future__ import annotations
@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 from lib.characters import validate_characters
+from lib.skills import validate_skills
 from lib.themes import validate_themes
 
 
@@ -19,9 +20,10 @@ def main() -> int:
 
     char_report = validate_characters(repo_root)
     theme_report = validate_themes(repo_root)
+    skill_report = validate_skills(repo_root)
 
-    warnings = [*char_report.warnings, *theme_report.warnings]
-    errors = [*char_report.errors, *theme_report.errors]
+    warnings = [*char_report.warnings, *theme_report.warnings, *skill_report.warnings]
+    errors = [*char_report.errors, *theme_report.errors, *skill_report.errors]
 
     for warn in warnings:
         print(f"WARN:  {warn}", file=sys.stderr)
@@ -41,6 +43,7 @@ def main() -> int:
         f"Validation OK: {len(char_report.characters)} character(s), "
         f"{len(char_report.universes)} universe(s), "
         f"{len(theme_report.themes)} theme(s), "
+        f"{len(skill_report.skills)} skill(s), "
         f"{len(warnings)} warning(s)."
     )
     return 0

@@ -2,7 +2,7 @@
 
 Thank you for sharing your creations with the Boxxy community!
 
-Currently, **Characters** and **Themes** are open for submissions. **Skills** and **Shaders** will open in upcoming phases.
+Currently, **Characters**, **Themes**, and **Skills** are open for submissions. **Shaders** will open in an upcoming phase.
 
 ---
 
@@ -166,3 +166,76 @@ python3 scripts/validate.py
 - Only `manifest.toml`, `THEME.toml`, and an optional `LICENSE` file are allowed inside `themes/<slug>/`.
 - Do **not** commit `custom.toml`, scripts, symlinks, subdirectories, or hidden files.
 - Every color must be a strict 6-digit `#RRGGBB` hex string (no alpha channels or CSS expressions).
+
+---
+
+## Submitting a Skill
+
+Every skill lives in its own lowercase kebab-case folder under `skills/<slug>/` and follows Boxxy's **Skills v2** format:
+
+```text
+skills/<slug>/
+├── manifest.toml     # Required: package metadata, stable UUIDv4, version, credits, category & tags
+├── SKILL.md          # Required: YAML frontmatter (name, description, triggers, pinned) + Markdown instructions
+└── LICENSE           # Optional: license text
+```
+
+### 1. Choose a Slug & Stable UUID
+
+- **Slug:** Lowercase kebab-case (`a-z`, `0-9`, `-`), max 48 characters (e.g., `git-commit-coach`, `docker-cleanup`). Reserved built-in slugs (`boxxy-theme-creator`, `boxxy-shader-creator`, `boxxy-character-creator`, `boxxy-self-dev`) cannot be used.
+- **UUID:** Generate a fresh UUIDv4 (`uuidgen` or `python3 -c "import uuid; print(uuid.uuid4())"`) for `manifest.toml`'s `[package].id`. Never change it after publishing.
+
+### 2. Write `manifest.toml`
+
+```toml
+schema_version = 2
+
+[package]
+# Stable identity — do not change once published
+id = "550e8400-e29b-41d4-a716-446655440000"
+version = "1.0.0"
+authors = ["your-github-handle"]
+description = "Concise one-line summary (max 160 chars)."
+license = "MIT"
+category = "development"                 # development | devops | linux | workflow | productivity | security | creative
+homepage = "https://example.com"         # optional (https:// only)
+tags = ["git", "commits", "workflow"]    # 1 to 6 lowercase kebab-case tags
+min_boxxy_version = "0.1.0"              # optional
+```
+
+### 3. Write `SKILL.md`
+
+`SKILL.md` starts with a YAML frontmatter block (must finish within the first 4 KiB so Boxxy's fast header scanner reads it cleanly), followed by clear Markdown instructions:
+
+```markdown
+---
+name: Git Commit Coach
+description: Review staged diffs and draft concise, conventional commit messages tailored to the repo's style.
+triggers:
+  - commit
+  - git commit
+  - commit message
+pinned: false
+---
+# Git Commit Coach
+
+When the user asks to review staged changes or write a commit message:
+1. Run `git diff --staged --stat` to inspect what is staged.
+2. Draft a concise conventional commit title (`<type>(<scope>): <summary>`).
+3. Present the message for approval before running any git command.
+```
+
+- **`triggers`** *(optional)* — Up to 24 keywords or phrases (max 64 chars each) that help Boxxy's local FTS5 matcher load the skill automatically.
+- **`pinned`** *(optional, default `false`)* — Keep `false` unless the skill truly needs to be injected on every single turn.
+
+### 4. Validate Locally Before Opening a PR
+
+```bash
+python3 scripts/validate.py
+```
+
+### Skill Rules & Safety
+
+- Only `manifest.toml`, `SKILL.md`, and an optional `LICENSE` file are allowed inside `skills/<slug>/`.
+- Do **not** commit executable scripts, binaries, symlinks, subdirectories, or hidden files.
+- Keep `SKILL.md` concise and focused (`<= 128 KiB`, with YAML frontmatter within the first `4 KiB`).

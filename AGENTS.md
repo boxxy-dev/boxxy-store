@@ -8,7 +8,7 @@
 boxxy-store/
 ├── characters/                  # Active: Characters v2 packages (`<slug>/`)
 │   └── universes.toml           # Store-only universe catalog (NEVER shipped to Boxxy Terminal)
-├── skills/                      # Planned: Agent Skills (`SKILL.md` packages)
+├── skills/                      # Active: Skills v2 packages (`<slug>/`)
 ├── shaders/                     # Planned: GLSL terminal shaders
 ├── themes/                      # Active: Themes v2 packages (`<slug>/`)
 ├── scripts/
@@ -17,7 +17,8 @@ boxxy-store/
 │   └── lib/
 │       ├── image_info.py        # Pure-stdlib PNG/WebP/JPEG magic-byte & dimension parser
 │       ├── characters.py        # Characters v2 validator + deterministic bundle/JSON builder
-│       └── themes.py            # Themes v2 validator + deterministic bundle/JSON builder
+│       ├── themes.py            # Themes v2 validator + deterministic bundle/JSON builder
+│       └── skills.py            # Skills v2 validator + deterministic bundle/JSON builder
 ├── .github/workflows/
 │   ├── validate-pr.yml          # Runs `validate.py` + `build_index.py` on PRs & pushes
 │   └── publish.yml              # Deploys `dist/` to GitHub Pages on push to `main`
@@ -47,9 +48,11 @@ Every character under `characters/<slug>/` follows Boxxy Terminal's **Characters
   - `dist/v1/store.json` — top-level category manifest and counts.
   - `dist/v1/characters.json` — character catalog, active universes, asset URLs, and bundle SHA-256 checksums.
   - `dist/v1/themes.json` — Themes v2 catalog with all 18 resolved `#rrggbb` color tokens, preview dots, and bundle SHA-256 checksums.
+  - `dist/v1/skills.json` — Skills v2 catalog with categories, triggers, instructions preview, line/byte counts, and bundle SHA-256 checksums.
   - `dist/assets/characters/<slug>/` — copied avatar/portrait files for direct CDN serving.
   - `dist/bundles/characters/<slug>-<version>-<package_sha256[:8]>.{tar.gz,zip}` — deterministic, content-addressed archives containing `<slug>/...` ready to extract into `<config_dir>/boxxyclaw/characters/` without CDN cache collisions across metadata-only updates.
   - `dist/bundles/themes/<slug>-<version>-<package_sha256[:8]>.{tar.gz,zip}` — deterministic, content-addressed archives containing `<slug>/{manifest.toml,THEME.toml[,LICENSE]}` ready to extract into `<config_dir>/themes/`.
+  - `dist/bundles/skills/<slug>-<version>-<package_sha256[:8]>.{tar.gz,zip}` — deterministic, content-addressed archives containing `<slug>/{manifest.toml,SKILL.md[,LICENSE]}` ready to extract into `<config_dir>/boxxyclaw/skills/`.
 
 ## Themes v2 Store Contract
 
@@ -59,6 +62,15 @@ Every theme under `themes/<slug>/` follows Boxxy Terminal's **Themes v2** format
 - **Strict file allowlist:** Only `manifest.toml`, `THEME.toml`, and an optional `LICENSE` file are permitted. No `custom.toml`, scripts, symlinks, subdirectories, or hidden files.
 - **Reserved slugs:** `boxxy-dark` and `boxxy-light` are reserved by Boxxy Terminal and rejected by CI.
 - **Zero-image live previews:** `build_themes_dist` resolves all 18 `#rrggbb` tokens using Boxxy's WCAG fallback chain so both `boxxy-website` and Boxxy Terminal's native Store UI render instant live mini-UI previews without raster downloads.
+
+## Skills v2 Store Contract
+
+Every skill under `skills/<slug>/` follows Boxxy Terminal's **Skills v2** format:
+
+- **Required files:** `manifest.toml` (`schema_version = 2`, stable globally unique UUIDv4 `[package].id`, SemVer `version`, `authors`, `description`, `license`, `category`, `tags`), `SKILL.md` (UTF-8 Markdown `<= 128 KiB` with YAML frontmatter ending within the first `4 KiB` declaring `name`, `description`, optional `triggers`, and optional `pinned`).
+- **Strict file allowlist:** Only `manifest.toml`, `SKILL.md`, and an optional `LICENSE` file are permitted. No executable scripts, binaries, symlinks, subdirectories, or hidden files.
+- **Reserved slugs:** `boxxy-theme-creator`, `boxxy-shader-creator`, `boxxy-character-creator`, and `boxxy-self-dev` are reserved by Boxxy Terminal and rejected by CI.
+- **Zero-dependency frontmatter validation:** `scripts/lib/skills.py` parses `SKILL.md` YAML frontmatter with Python 3.11+ stdlib only, emitting `instructions_preview`, `triggers`, `category`, and standardized update metadata (`package_sha256`, `file_sha256`, `change_summary`) into `dist/v1/skills.json`.
 
 ## Extending to New Categories
 
